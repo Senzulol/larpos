@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--a:#ff7a1a;--bg:#07060b;--fg:#e8e4f0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--fg);font-family:ui-monospace,Menlo,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
+#boot{position:fixed;inset:0;background:#000;z-index:99;padding:18px 24px;color:var(--a);font-size:13px;line-height:1.5;overflow:hidden}
+#boot .ok{color:#6f6}#boot .dim{color:#777}
+#logo{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#logo h1{font-size:56px;letter-spacing:.35em;color:var(--a);text-shadow:2px 0 #f0f,-2px 0 #0ff;animation:gl .35s steps(2) infinite}
+@keyframes gl{50%{text-shadow:-3px 0 #f0f,3px 0 #0ff;transform:translateX(2px)}}
+#bar{width:260px;height:4px;background:#222}#bar i{display:block;height:100%;width:0;background:var(--a);box-shadow:0 0 12px var(--a)}
+#logo small{color:#777;letter-spacing:.2em}
+#desk{position:fixed;inset:0;display:none;background:
+ radial-gradient(circle at 70% 30%,color-mix(in srgb,var(--a) 22%,transparent),transparent 45%),
+ repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 38px),
+ repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 38px),var(--bg)}
+#core{position:absolute;right:8%;bottom:-18%;width:70vh;height:70vh;border-radius:50%;
+ border:2px dashed color-mix(in srgb,var(--a) 50%,transparent);animation:spin 40s linear infinite}
+#core:after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid var(--a);opacity:.4}
+@keyframes spin{to{transform:rotate(360deg)}}
+#spine{position:absolute;left:0;top:0;bottom:0;width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-right:1px solid color-mix(in srgb,var(--a) 40%,transparent);background:#0009;z-index:5}
+.ic{width:42px;height:42px;display:grid;place-items:center;font-size:18px;color:var(--a);border:1px solid var(--a);clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,25% 100%,0 75%);background:#ffffff08}
+.ic:active{background:var(--a);color:#000}
+#pulse{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px 18px;border:1px solid var(--a);border-radius:99px;font-size:12px;letter-spacing:.15em;background:#000a;z-index:5;white-space:nowrap}
+#pulse b{color:var(--a)}
+#clout{position:absolute;right:16px;top:40px;text-align:right;font-size:11px;color:#999}
+#clout span{display:block;font-size:30px;color:var(--a);text-shadow:0 0 14px var(--a)}
+.win{position:absolute;width:min(480px,62vw);height:min(280px,64vh);background:#0c0a14ee;border:1px solid var(--a);border-left-width:4px;box-shadow:0 0 24px color-mix(in srgb,var(--a) 30%,transparent);display:flex;flex-direction:column}
+.tb{padding:6px 10px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.2em;color:var(--a);background:#ffffff0a;touch-action:none}
+.tb u{text-decoration:none;padding:0 8px}
+.bd{flex:1;overflow:auto;padding:10px;font-size:13px;user-select:text;-webkit-user-select:text}
+.bd input{background:none;border:0;outline:0;color:var(--fg);font:inherit;width:70%}
+.f{padding:5px 0;border-bottom:1px solid #ffffff10}.f:active{color:var(--a)}
+.m{margin:8px 0}.m i{display:block;height:8px;background:var(--a);box-shadow:0 0 8px var(--a);transition:width .6s}
+.sw{display:inline-block;width:34px;height:34px;margin:4px;border:2px solid #fff3}
+</style></head><body>
+<div id="boot"></div>
+<div id="logo"><h1>LARP</h1><div id="bar"><i></i></div><small>OS · pretending since boot</small></div>
+<div id="desk"><div id="core"></div>
+ <div id="pulse"><b>LARP</b> // <span id="clk"></span> // LVL <span id="lvl">1</span></div>
+ <div id="clout">CLOUT<span id="cl">0</span></div>
+ <div id="spine"></div></div>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const L=["LARP-BIOS v0.1 (c) nobody","cpu: 1x imaginary core @ 9.9 GHz","ram: 640 GB (allegedly)","[ok] checking vibes","[ok] mounting /dev/clout","[ok] loading fake kernel","[ok] bribing the scheduler","[ok] injecting confidence","[warn] no real hardware found, continuing anyway","[ok] summoning desktop"];
+async function boot(){const b=$("#boot");
+ for(const l of L){const d=document.createElement("div");d.innerHTML=l.replace("[ok]",'<span class="ok">[ OK ]</span>').replace("[warn]",'<span style="color:#fc3">[WARN]</span>');b.appendChild(d);navigator.vibrate&&navigator.vibrate(8);await sleep(120+Math.random()*260)}
+ await sleep(400);b.style.display="none";$("#logo").style.display="flex";
+ const i=$("#bar i");for(let p=0;p<=100;p+=4){i.style.width=p+"%";await sleep(45)}
+ await sleep(300);$("#logo").style.display="none";$("#desk").style.display="block"}
+// clock + clout
+setInterval(()=>{$("#clk").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})},1000);
+let clout=0;setInterval(()=>{clout+=Math.floor(Math.random()*7);$("#cl").textContent=clout;$("#lvl").textContent=1+Math.floor(clout/100)},700);
+// windows
+let z=10,n=0;const open={};
+const FILES=[["📁 home/",""],["clout.txt","clout: infinite. source: trust me"],["definitely_real_degree.pdf","verified by nobody"],["homework(done).docx","it is not done"],["📁 secrets/","ACCESS DENIED. nice try."]];
+const APPS={
+ term:{g:"›_",t:"TERMINAL",html:'<div id="o">larp shell. type <b>help</b></div><div>$ <input id="in" autocapitalize="off" autocomplete="off"></div>',init(w){
+  const o=w.querySelector("#o"),i=w.querySelector("#in");
+  const C={help:()=>"help whoami neofetch date hack sudo clear echo",whoami:()=>"larp (root, trust me)",date:()=>new Date().toString(),sudo:()=>"nice try.",
+   neofetch:()=>"LARP OS 0.1\nkernel: vibes\nuptime: "+Math.floor(performance.now()/1000)+"s\nshell: larpsh\nclout: "+clout,
+   hack:()=>"hacking mainframe... [####] 100%\naccess granted (not really)"};
+  i.onkeydown=e=>{if(e.key!=="Enter")return;const v=i.value.trim(),[c,...a]=v.split(" ");i.value="";
+   if(c==="clear"){o.innerHTML="";return}
+   o.innerHTML+="<div>$ "+v.replace(/</g,"&lt;")+"</div>"+(v?"<pre style='white-space:pre-wrap'>"+(c==="echo"?a.join(" ").replace(/</g,"&lt;"):C[c]?C[c]():"command not found: "+c.replace(/</g,"&lt;"))+"</pre>":"");
+   w.querySelector(".bd").scrollTop=1e5}}},
+ files:{g:"▤",t:"FILES",html:'<div id="fl"></div><div class="m" id="fm" style="color:var(--a)"></div>',init(w){
+  FILES.forEach(([n,m])=>{const d=document.createElement("div");d.className="f";d.textContent=n;d.onclick=()=>{w.querySelector("#fm").textContent=m||"(empty folder, very empty)"};w.querySelector("#fl").appendChild(d)})}},
+ sys:{g:"◔",t:"SYSMON",html:'<div class="m">CPU<i id="s0"></i></div><div class="m">RAM<i id="s1"></i></div><div class="m">CLOUT<i id="s2"></i></div><div class="m">COPE<i id="s3"></i></div>',init(w){
+  const t=()=>{if(!w.isConnected)return clearInterval(h);for(let k=0;k<4;k++)w.querySelector("#s"+k).style.width=(10+Math.random()*90)+"%"};const h=setInterval(t,800);t()}},
+ set:{g:"⚙",t:"SETTINGS",html:'<div>accent color</div><div id="sw"></div>',init(w){
+  ["#ff7a1a","#19e6ff","#b46bff","#4dff88","#ff3d71"].forEach(c=>{const s=document.createElement("span");s.className="sw";s.style.background=c;s.onclick=()=>{document.documentElement.style.setProperty("--a",c);localStorage.larpA=c};w.querySelector("#sw").appendChild(s)})}}
+};
+function launch(id){const A=APPS[id];if(open[id]&&open[id].isConnected){open[id].style.zIndex=++z;return}
+ const w=document.createElement("div");w.className="win";w.style.left=(90+n*28)%260+"px";w.style.top=(50+n*28)%120+"px";w.style.zIndex=++z;n++;
+ w.innerHTML='<div class="tb"><span>▌'+A.t+'</span><u>×</u></div><div class="bd">'+A.html+'</div>';
+ $("#desk").appendChild(w);open[id]=w;A.init(w);
+ w.onpointerdown=()=>w.style.zIndex=++z;w.querySelector("u").onclick=()=>w.remove();
+ const tb=w.querySelector(".tb");let dx,dy,dr=0;
+ tb.onpointerdown=e=>{dr=1;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;tb.setPointerCapture(e.pointerId)};
+ tb.onpointermove=e=>{if(dr){w.style.left=e.clientX-dx+"px";w.style.top=e.clientY-dy+"px"}};
+ tb.onpointerup=()=>dr=0}
+for(const id in APPS){const b=document.createElement("div");b.className="ic";b.textContent=APPS[id].g;b.onclick=()=>{navigator.vibrate&&navigator.vibrate(10);launch(id)};$("#spine").appendChild(b)}
+if(localStorage.larpA)document.documentElement.style.setProperty("--a",localStorage.larpA);
+boot();
+</script></body></html>
